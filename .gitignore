@@ -1,0 +1,22 @@
+# Environment and credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Python artifacts
+.venv/
+__pycache__/
+*.pyc
+
+# IDE configuration
+.vscode/
+
+# Operating system artifacts
+.DS_Store
+Thumbs.db
+
+# Temporary files
+*.tmp
+*.log
