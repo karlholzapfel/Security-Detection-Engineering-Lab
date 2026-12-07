@@ -1,0 +1,35 @@
+let TestCases = datatable(
+    TestID:string,
+    UserCount:long,
+    Distributed:bool,
+    AuthResult:string,
+    StartTime:datetime,
+    IntervalMinutes:long,
+    ExpectedAlert:bool
+)
+[
+    "TC-001", 5, false, "Failure", datetime(2026-12-07 10:00:00), 1, true,
+    "TC-002", 1, false, "Failure", datetime(2026-12-07 10:00:00), 1, false,
+    "TC-003", 4, false, "Failure", datetime(2026-12-07 10:00:00), 1, false,
+    "TC-004", 5, true,  "Failure", datetime(2026-12-07 10:00:00), 1, false,
+    "TC-005", 5, false, "Success", datetime(2026-12-07 10:00:00), 1, false,
+    "TC-006", 5, false, "Failure", datetime(2026-12-07 10:00:00), 5, false,
+    "TC-007", 5, false, "Failure", datetime(2026-12-07 10:03:00), 1, true
+];
+let AuthEvents = TestCases
+| extend Attempts = range(0, 4, 1)
+| mv-expand Attempt = Attempts to typeof(long)
+| extend
+    EventTime = StartTime + (Attempt * IntervalMinutes * 1m),
+    EventType = "Authentication",
+    Username = strcat("user", Attempt % UserCount),
+    SourceIP = iff(
+        Distributed,
+        strcat("203.0.113.", 50 + Attempt),
+        "203.0.113.50"
+    ),
+    Result = AuthResult
+| project TestID, EventTime, EventType,
+    Username, SourceIP, Result, ExpectedAlert;
+AuthEvents
+| sort by TestID asc, EventTime asc

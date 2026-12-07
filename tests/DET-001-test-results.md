@@ -1,0 +1,55 @@
+# DET-001 — Initial Validation Results
+
+**Test date:** December 7, 2026
+
+**Detection version:** 1.0
+
+**Environment:** Azure Data Explorer
+
+**Methodology:** Controlled synthetic telemetry with independent modification of detection conditions.
+
+## Test Matrix
+
+| ID | Scenario | Expected | Actual | Status |
+|---|---|---|---|---|
+| TC-001 | Five distinct accounts, same source IP | Alert | Alert | PASS |
+| TC-002 | Five failures against one account | No alert | No alert | PASS |
+| TC-003 | Four distinct accounts | No alert | No alert | PASS |
+| TC-004 | Five accounts from different source IPs | No alert | No alert | PASS |
+| TC-005 | Five successful authentications | No alert | No alert | PASS |
+| TC-006 | Five failures spread across 20 minutes | No alert | No alert | PASS |
+| TC-007 | Five distinct failures crossing an interval boundary | Alert | No alert | FAIL |
+
+## Classification Results
+
+| Classification | Count |
+|---|---:|
+| True Positive | 1 |
+| True Negative | 5 |
+| False Positive | 0 |
+| False Negative | 1 |
+
+## Performance Metrics
+
+| Metric | Result |
+|---|---:|
+| Accuracy | 85.71% |
+| Precision | 100% |
+| Recall | 50% |
+| F1 Score | 66.67% |
+
+## Findings
+
+The detection successfully identifies five distinct failed authentication attempts from a single source IP within a fixed five-minute interval.
+
+Initial negative tests required repetition because multiple independent variables had been modified simultaneously. Corrected tests isolated the intended detection conditions.
+
+TC-007 demonstrated a reproducible false negative caused by fixed temporal aggregation boundaries.
+
+## Remediation
+
+Evaluate rolling-window correlation during the tuning phase and repeat all existing test cases to identify regressions.
+
+## Limitations
+
+These metrics represent seven controlled synthetic test cases. They do not establish production detection effectiveness or real-world false-positive rates.
