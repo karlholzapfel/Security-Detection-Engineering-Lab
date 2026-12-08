@@ -1,0 +1,65 @@
+let TestCases = datatable(
+    TestID:string,
+    FailureCount:long,
+    IncludeSuccess:bool,
+    SuccessOffset:long,
+    DifferentIP:bool,
+    DifferentUser:bool,
+    IsMalicious:bool,
+    ExpectedAlert:bool
+)
+[
+    "TC-001", 5, true,   5, false, false, true,  true,
+    "TC-002", 4, true,   5, false, false, false, false,
+    "TC-003", 5, false,  5, false, false, false, false,
+    "TC-004", 5, true,  -1, false, false, false, false,
+    "TC-005", 5, true,   5, true,  false, false, false,
+    "TC-006", 5, true,   5, false, true,  false, false,
+    "TC-007", 5, true,  11, false, false, false, false,
+    "TC-008", 5, true,  10, false, false, true,  true,
+    "TC-009", 5, true,   5, false, false, false, true
+];
+let StartTime = datetime(2026-11-22 13:50:00);
+let FailureEvents = TestCases
+| extend Attempts = range(0, FailureCount - 1, 1)
+| mv-expand Attempt = Attempts to typeof(long)
+| extend
+    EventTime = StartTime + (Attempt * 1m),
+    EventType = "Authentication",
+    Username = iff(TestID == "TC-009", "legitimate.test", "compromised.test"),
+    SourceIP = "198.51.100.25",
+    Result = "Failure"
+| project TestID, EventTime, EventType, Username, SourceIP, Result;
+let SuccessEvents = TestCases
+| where IncludeSuccess == true
+| extend
+    EventTime = StartTime + (SuccessOffset * 1m),
+    EventType = "Authentication",
+    Username = iff(DifferentUser or TestID == "TC-009", "legitimate.test", "compromised.test"),
+    SourceIP = iff(DifferentIP, "198.51.100.26", "198.51.100.25"),
+    Result = "Success"
+| project TestID, EventTime, EventType, Username, SourceIP, Result;
+let AuthEvents = union FailureEvents, SuccessEvents;
+let FailedAuth = AuthEvents
+| where EventType == "Authentication"
+| where Result == "Failure"
+| project TestID, Username, SourceIP, FailureTime = EventTime;
+let SuccessfulAuth = AuthEvents
+| where EventType == "Authentication"
+| where Result == "Success"
+| project TestID, Username, SourceIP, SuccessTime = EventTime;
+let DetectionResults = FailedAuth
+| join kind=inner (SuccessfulAuth) on TestID, Username, SourceIP
+| where FailureTime < SuccessTime
+| extend TimeDiff = SuccessTime - FailureTime
+| where TimeDiff <= 10m
+| summarize FailureCount = count() by TestID, Username, SourceIP, SuccessTime
+| where FailureCount >= 5
+| summarize AlertCount = count() by TestID;
+TestCases
+| project TestID, IsMalicious, ExpectedAlert
+| join kind=leftouter (DetectionResults) on TestID
+| extend ActualAlert = coalesce(AlertCount, 0) > 0
+| extend Status = iff(ExpectedAlert == ActualAlert, "PASS", "FAIL")
+| project TestID, IsMalicious, ExpectedAlert, ActualAlert, Status
+| sort by TestID asc

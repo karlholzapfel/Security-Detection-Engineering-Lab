@@ -1,0 +1,22 @@
+let TestCases = datatable(
+    TestID:string,
+    FailureCount:long,
+    IncludeSuccess:bool,
+    SuccessOffset:long,
+    DifferentIP:bool,
+    DifferentUser:bool,
+    IsMalicious:bool,
+    ExpectedAlert:bool
+)
+[
+    "TC-001", 5, true,   5, false, false, true,  true,
+    "TC-002", 4, true,   5, false, false, false, false,
+    "TC-003", 5, false,  5, false, false, false, false,
+    "TC-004", 5, true,  -1, false, false, false, false,
+    "TC-005", 5, true,   5, true,  false, false, false,
+    "TC-006", 5, true,   5, false, true,  false, false,
+    "TC-007", 5, true,  11, false, false, false, false,
+    "TC-008", 5, true,  10, false, false, true,  true,
+    "TC-009", 5, true,   5, false, false, false, true
+];
+TestCases
