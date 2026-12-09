@@ -26,7 +26,7 @@ A hands-on detection engineering project for the fictional Northstar Financial S
 |---|---|---|
 | DET-001 | Password Spraying | Initial validation complete — tuning pending |
 | DET-002 | Successful Authentication Following Repeated Failures | Initial validation complete — tuning pending |
-| DET-003 | Suspicious Network Activity | Planned |
+| DET-003 | Suspicious Network Activity | Initial validation complete - tuning pending |
 
 ## Scope and Limitations
 
