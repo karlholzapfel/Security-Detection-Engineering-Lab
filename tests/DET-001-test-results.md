@@ -53,3 +53,16 @@ Evaluate rolling-window correlation during the tuning phase and repeat all exist
 ## Limitations
 
 These metrics represent seven controlled synthetic test cases. They do not establish production detection effectiveness or real-world false-positive rates.
+
+## Automated Regression Testing
+
+All seven manual test outcomes were reproduced using
+a reusable KQL validation harness.
+
+- Test fixtures: test-data/DET-001-test-fixtures.kql
+- Validation harness: tests/DET-001-validation.kql
+- Evidence: evidence/DET-001-v1-validation.png
+
+Automated results: 6 PASS, 1 FAIL.
+
+TC-007 remains a known false negative pending rolling-window implementation.

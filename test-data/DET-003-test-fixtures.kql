@@ -1,0 +1,45 @@
+let TestCases = datatable(
+    TestID:string,
+    PortCount:long,
+    DifferentSources:bool,
+    DifferentDestinations:bool,
+    ConnectionResult:string,
+    StartTime:datetime,
+    IntervalMinutes:long,
+    IsMalicious:bool,
+    ExpectedAlert:bool
+)
+[
+    "TC-001", 3, false, false, "Denied",  datetime(2026-11-22 15:40:00), 1, true,  true,
+    "TC-002", 2, false, false, "Denied",  datetime(2026-11-22 15:40:00), 1, false, false,
+    "TC-003", 1, false, false, "Denied",  datetime(2026-11-22 15:40:00), 1, false, false,
+    "TC-004", 3, true,  false, "Denied",  datetime(2026-11-22 15:40:00), 1, false, false,
+    "TC-005", 3, false, true,  "Denied",  datetime(2026-11-22 15:40:00), 1, false, false,
+    "TC-006", 3, false, false, "Allowed", datetime(2026-11-22 15:40:00), 1, false, false,
+    "TC-007", 3, false, false, "Denied",  datetime(2026-11-22 15:40:00), 5, false, false,
+    "TC-008", 3, false, false, "Denied",  datetime(2026-11-22 15:43:00), 1, true,  true,
+    "TC-009", 3, false, false, "Denied",  datetime(2026-11-22 15:40:00), 1, false, true
+];
+let NetworkEvents = TestCases
+| extend Attempts = range(0, iff(TestID == "TC-002", 1, 2), 1)
+| mv-expand Attempt = Attempts to typeof(long)
+| extend
+    EventTime = StartTime + (Attempt * IntervalMinutes * 1m),
+    EventType = "Network",
+    SourceIP = case(
+        DifferentSources, strcat("10.10.10.", 97 + Attempt),
+        TestID == "TC-009", "10.10.10.100",
+        "10.10.10.99"
+    ),
+    DestinationIP = iff(
+        DifferentDestinations,
+        strcat("10.10.30.", 10 + Attempt),
+        "10.10.30.10"
+    ),
+    DestinationPort = tolong(dynamic([3389, 445, 1433])[Attempt % PortCount]),
+    Protocol = "TCP",
+    Result = ConnectionResult
+| project TestID, EventTime, EventType, SourceIP,
+    DestinationIP, DestinationPort, Protocol, Result;
+NetworkEvents
+| sort by TestID asc, EventTime asc
