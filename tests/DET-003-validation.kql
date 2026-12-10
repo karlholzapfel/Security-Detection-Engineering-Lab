@@ -41,12 +41,17 @@ let NetworkEvents = TestCases
     Result = ConnectionResult
 | project TestID, EventTime, EventType, SourceIP,
     DestinationIP, DestinationPort, Protocol, Result;
-let DetectionResults = NetworkEvents
+let DeniedNetwork = NetworkEvents
 | where EventType == "Network"
-| where Result == "Denied"
-| summarize DistinctPorts = count_distinct(DestinationPort)
-    by TestID, SourceIP, DestinationIP, bin(EventTime, 5m)
-| where DistinctPorts >= 3
+| where Result == "Denied";
+let AnchorEvents = DeniedNetwork
+| project SourceIP, DestinationIP, TestID, AnchorTime = EventTime;
+let DetectionResults = AnchorEvents
+| join kind=inner (DeniedNetwork) on SourceIP, DestinationIP, TestID
+| extend TimeDiff = AnchorTime - EventTime
+| where TimeDiff between (0m .. 5m)
+| summarize CountPorts = count_distinct(DestinationPort) by SourceIP, DestinationIP, AnchorTime, TestID
+| where CountPorts >= 3
 | summarize AlertCount = count() by TestID;
 TestCases
 | project TestID, IsMalicious, ExpectedAlert

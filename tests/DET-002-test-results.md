@@ -75,3 +75,25 @@ All nine automated regression tests passed.
 - Incorporate unique event identifiers.
 - Investigate contextual enrichment to reduce false positives.
 - Execute regression tests following detection tuning.
+
+## Version 1.1 — Regression Results (December 10, 2026)
+
+Added unique event identifiers and replaced record counting with distinct event counting.
+
+Added TC-010 to validate repeated event identifier handling.
+
+| Metric | v1.0 | v1.1 |
+|---|---:|---:|
+| Functional tests passed | 9/10 | 10/10 |
+| Accuracy | 80% | 90% |
+| Precision | 50% | 66.67% |
+| Recall | 100% | 100% |
+| F1 score | 66.67% | 80% |
+
+Both versions were evaluated against the expanded ten-case test suite.
+
+TC-010 confirmed that repeated event identifiers no longer inflate failure counts. TC-009 remains a security false positive.
+
+Exact duplicate records, missing event identifiers and duplicate alert handling require further validation.
+
+Evidence: `evidence/DET-002-v1.1-validation.png`

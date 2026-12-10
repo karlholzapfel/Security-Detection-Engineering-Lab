@@ -92,3 +92,23 @@ Automated regression results matched all nine manual test outcomes.
 - `evidence/DET-003-v1-validation.png`
 - `test-data/DET-003-test-fixtures.kql`
 - `tests/DET-003-validation.kql`
+
+## Version 1.1 — Regression Results (December 10, 2026)
+
+Replaced fixed five-minute intervals with rolling five-minute windows using a self-join.
+
+| Metric | v1.0 | v1.1 |
+|---|---:|---:|
+| Functional tests passed | 8/9 | 9/9 |
+| Accuracy | 77.78% | 88.89% |
+| Precision | 50% | 66.67% |
+| Recall | 50% | 100% |
+| F1 score | 50% | 80% |
+
+TC-008 now passes. No regressions were observed in the existing test suite.
+
+TC-009 remains a security false positive involving authorized vulnerability scanning.
+
+Remaining limitations include overlapping alerts, self-join computational cost, missing-field handling and lack of authorization context.
+
+Evidence: `evidence/DET-003-v1.1-validation.png`

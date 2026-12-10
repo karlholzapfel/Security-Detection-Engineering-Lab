@@ -31,12 +31,17 @@ let AuthEvents = TestCases
     Result = AuthResult
 | project TestID, EventTime, EventType,
     Username, SourceIP, Result, ExpectedAlert;
-let DetectionResults = AuthEvents
+let FailedAuth = AuthEvents
 | where EventType == "Authentication"
-| where Result == "Failure"
-| summarize Distinct_Names = count_distinct(Username)
-    by TestID, bin(EventTime, 5m), SourceIP
-| where Distinct_Names >= 5
+| where Result == "Failure";
+let AnchorEvents = FailedAuth
+| project SourceIP, TestID, AnchorTime = EventTime;
+let DetectionResults = AnchorEvents
+| join kind=inner (FailedAuth) on SourceIP, TestID
+| extend TimeDiff = AnchorTime - EventTime
+| where TimeDiff between (0m .. 5m)
+| summarize CountUsernames = count_distinct(Username) by SourceIP, AnchorTime, TestID
+| where CountUsernames >= 5
 | summarize AlertCount = count() by TestID;
 TestCases
 | project TestID, ExpectedAlert

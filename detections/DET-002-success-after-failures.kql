@@ -1,13 +1,13 @@
 // DET-002: Successful Authentication Following Repeated Failures
 // MITRE ATT&CK: T1110
-// Version: 1.0
+// Version: 1.1
 // Severity: High
 // Input: AuthEvents
 
 let FailedAuth = AuthEvents
 | where EventType == "Authentication"
 | where Result == "Failure"
-| project Username, SourceIP, FailureTime = EventTime;
+| project Username, SourceIP, EventId, FailureTime = EventTime;
 let SuccessfulAuth = AuthEvents
 | where EventType == "Authentication"
 | where Result == "Success"
@@ -17,5 +17,5 @@ FailedAuth
 | where FailureTime < SuccessTime
 | extend TimeDiff = SuccessTime - FailureTime
 | where TimeDiff <= 10m
-| summarize FailureCount = count() by Username, SourceIP, SuccessTime
+| summarize FailureCount = count_distinct(EventId) by Username, SourceIP, SuccessTime
 | where FailureCount >= 5

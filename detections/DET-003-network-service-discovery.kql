@@ -1,13 +1,19 @@
 // DET-003: Potential Network Service Discovery
 // MITRE ATT&CK: T1046
-// Version: 1.0
+// Version: 1.1
 // Severity: Medium
 // Input: NetworkEvents
-// Known limitation: Fixed five-minute intervals
+// Known limitation: Authorized scanning may trigger alerts.
+// Rolling windows may generate overlapping alerts.
 
-NetworkEvents
+let DeniedNetwork = NetworkEvents
 | where EventType == "Network"
-| where Result == "Denied"
-| summarize DistinctPorts = count_distinct(DestinationPort)
-    by SourceIP, DestinationIP, bin(EventTime, 5m)
-| where DistinctPorts >= 3
+| where Result == "Denied";
+let AnchorEvents = DeniedNetwork
+| project SourceIP, DestinationIP, AnchorTime = EventTime;
+AnchorEvents
+| join kind=inner (DeniedNetwork) on SourceIP, DestinationIP
+| extend TimeDiff = AnchorTime - EventTime
+| where TimeDiff between (0m .. 5m)
+| summarize CountPorts = count_distinct(DestinationPort) by SourceIP, DestinationIP, AnchorTime
+| where CountPorts >= 3;

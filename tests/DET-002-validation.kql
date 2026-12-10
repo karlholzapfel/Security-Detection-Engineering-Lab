@@ -17,7 +17,8 @@ let TestCases = datatable(
     "TC-006", 5, true,   5, false, true,  false, false,
     "TC-007", 5, true,  11, false, false, false, false,
     "TC-008", 5, true,  10, false, false, true,  true,
-    "TC-009", 5, true,   5, false, false, false, true
+    "TC-009", 5, true,   5, false, false, false, true,
+    "TC-010", 5, true, 5, false, false, false, false
 ];
 let StartTime = datetime(2026-11-22 13:50:00);
 let FailureEvents = TestCases
@@ -29,7 +30,8 @@ let FailureEvents = TestCases
     Username = iff(TestID == "TC-009", "legitimate.test", "compromised.test"),
     SourceIP = "198.51.100.25",
     Result = "Failure"
-| project TestID, EventTime, EventType, Username, SourceIP, Result;
+| extend EventId = strcat(TestID, "-F-", Attempt)
+| project TestID, EventTime, EventType, Username, SourceIP, Result, EventId;
 let SuccessEvents = TestCases
 | where IncludeSuccess == true
 | extend
@@ -38,12 +40,13 @@ let SuccessEvents = TestCases
     Username = iff(DifferentUser or TestID == "TC-009", "legitimate.test", "compromised.test"),
     SourceIP = iff(DifferentIP, "198.51.100.26", "198.51.100.25"),
     Result = "Success"
-| project TestID, EventTime, EventType, Username, SourceIP, Result;
+| extend EventId = strcat(TestID, "-S")
+| project TestID, EventTime, EventType, Username, SourceIP, Result, EventId;
 let AuthEvents = union FailureEvents, SuccessEvents;
 let FailedAuth = AuthEvents
 | where EventType == "Authentication"
 | where Result == "Failure"
-| project TestID, Username, SourceIP, FailureTime = EventTime;
+| project TestID, Username, SourceIP, EventId, FailureTime = EventTime;
 let SuccessfulAuth = AuthEvents
 | where EventType == "Authentication"
 | where Result == "Success"
@@ -53,7 +56,7 @@ let DetectionResults = FailedAuth
 | where FailureTime < SuccessTime
 | extend TimeDiff = SuccessTime - FailureTime
 | where TimeDiff <= 10m
-| summarize FailureCount = count() by TestID, Username, SourceIP, SuccessTime
+| summarize FailureCount = count_distinct(EventId) by TestID, Username, SourceIP, SuccessTime
 | where FailureCount >= 5
 | summarize AlertCount = count() by TestID;
 TestCases

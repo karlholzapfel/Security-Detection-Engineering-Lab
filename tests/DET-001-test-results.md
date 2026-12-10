@@ -66,3 +66,21 @@ a reusable KQL validation harness.
 Automated results: 6 PASS, 1 FAIL.
 
 TC-007 remains a known false negative pending rolling-window implementation.
+
+## Version 1.1 — Regression Results (December 10, 2026)
+
+Replaced fixed five-minute intervals with rolling five-minute windows using a self-join.
+
+| Metric | v1.0 | v1.1 |
+|---|---:|---:|
+| Functional tests passed | 6/7 | 7/7 |
+| Accuracy | 85.71% | 100% |
+| Precision | 100% | 100% |
+| Recall | 50% | 100% |
+| F1 score | 66.67% | 100% |
+
+TC-007 now passes. No regressions were observed in the existing test suite.
+
+Remaining limitations include overlapping alerts, self-join computational cost and untested missing fields.
+
+Evidence: `evidence/DET-001-v1.1-validation.png`
