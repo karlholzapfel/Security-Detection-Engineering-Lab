@@ -3,7 +3,7 @@
 ## Test Environment
 
 - Date: December 8, 2026
-- Detection version: 1.0
+- Detection version: 1.2
 - Platform: Azure Data Explorer
 - Method: Manual and automated regression testing
 - Dataset: 52 synthetic authentication events
@@ -97,3 +97,20 @@ TC-010 confirmed that repeated event identifiers no longer inflate failure count
 Exact duplicate records, missing event identifiers and duplicate alert handling require further validation.
 
 Evidence: `evidence/DET-002-v1.1-validation.png`
+
+## Version 1.2 — Final Validation (December 11, 2026)
+
+Added required-field validation for failed and successful authentication records, including unique failure event identifiers.
+
+- Functional tests passed: 13/13
+- Tests passed without field validation: 10/13
+- Baseline dataset: 100 events
+- Expected baseline detection results: 1
+- Actual baseline detection results: 1
+- Baseline validation: PASS
+
+The detection identified five unique authentication failures followed by a successful authentication for compromised.test from 198.51.100.25.
+
+Evidence:
+- `evidence/DET-002-v1.2-validation.png`
+- `evidence/DET-002-baseline-validation.png`

@@ -5,7 +5,7 @@
 | Attribute | Value |
 |---|---|
 | Detection ID | DET-002 |
-| Version | 1.0 |
+| Version | 1.2 |
 | Severity | High |
 | MITRE ATT&CK | T1110 — Brute Force |
 | Query language | KQL |
@@ -28,6 +28,7 @@ Five or more failed authentication attempts against the same username from the s
 - Username
 - SourceIP
 - Result
+- EventID (for failed authentication records)
 
 ## Detection Logic
 
@@ -36,6 +37,7 @@ Five or more failed authentication attempts against the same username from the s
 3. Ensure failures occurred strictly before successful authentication.
 4. Retain failures within the preceding ten minutes, inclusive of the ten-minute boundary.
 5. Generate an alert when at least five failures precede a success.
+6. Count distinct failure event identifiers
 
 ## Severity Rationale
 
@@ -47,7 +49,7 @@ T1078 — Valid Accounts is a potential secondary mapping if investigation confi
 
 | Metric | Result |
 |---|---:|
-| Functional tests passed | 9/9 |
+| Functional tests passed | 13/13 |
 | Functional pass rate | 100% |
 | True positives | 2 |
 | True negatives | 6 |
@@ -83,11 +85,11 @@ T1078 — Valid Accounts is a potential secondary mapping if investigation confi
 ## Known Limitations
 
 - Authentication correlation does not prove compromise.
-- Duplicate events can inflate failure counts.
 - Simultaneous successful events can affect aggregation.
 - Missing-field handling requires additional validation.
 - Regression harness duplicates detection logic.
 - Performance metrics represent controlled synthetic scenarios, not production effectiveness.
+- Reliance on reliable event identifiers.
 
 ## Proposed Sentinel Configuration
 

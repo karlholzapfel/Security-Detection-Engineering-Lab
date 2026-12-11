@@ -18,6 +18,9 @@ let TestCases = datatable(
     "TC-007", 5, true,  11, false, false, false, false,
     "TC-008", 5, true,  10, false, false, true,  true,
     "TC-009", 5, true,   5, false, false, false, true,
-    "TC-010", 5, true, 5, false, false, false, false
+    "TC-010", 5, true, 5, false, false, false, false,
+    "TC-011", 5, true, 5, false, false, false, false,
+    "TC-012", 5, true, 5, false, false, false, false,
+    "TC-013", 5, true, 5, false, false, false, false
 ];
 TestCases

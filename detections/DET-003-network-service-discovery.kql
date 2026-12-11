@@ -1,6 +1,6 @@
 // DET-003: Potential Network Service Discovery
 // MITRE ATT&CK: T1046
-// Version: 1.1
+// Version: 1.2
 // Severity: Medium
 // Input: NetworkEvents
 // Known limitation: Authorized scanning may trigger alerts.
@@ -8,7 +8,8 @@
 
 let DeniedNetwork = NetworkEvents
 | where EventType == "Network"
-| where Result == "Denied";
+| where Result == "Denied"
+| where isnotempty(SourceIP) and isnotempty(DestinationIP) and isnotnull(EventTime) and DestinationPort between (1 .. 65535);
 let AnchorEvents = DeniedNetwork
 | project SourceIP, DestinationIP, AnchorTime = EventTime;
 AnchorEvents

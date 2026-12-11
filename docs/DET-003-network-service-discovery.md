@@ -5,7 +5,7 @@
 | Attribute | Value |
 |---|---|
 | Detection ID | DET-003 |
-| Version | 1.0 |
+| Version | 1.2 |
 | Severity | Medium |
 | MITRE ATT&CK | T1046 — Network Service Discovery |
 | Query language | KQL |
@@ -37,6 +37,7 @@ Three or more distinct denied destination ports involving the same source and de
 3. Group events by source IP, destination IP and fixed five-minute intervals.
 4. Count distinct destination ports.
 5. Generate an alert when the distinct port count reaches three or more.
+6. Rolling five-minute window using a self-join
 
 ## Severity Rationale
 
@@ -88,8 +89,7 @@ The detection successfully identified this pattern in the nine denied baseline e
 
 ## Known Limitations
 
-- Fixed five-minute intervals introduce boundary-related false negatives.
-- Authorized scanning cannot be distinguished without contextual enrichment.
+- Authorized scanning cannot be distinguished without contextual enrichment and may add overlapping alets.
 - Horizontal scanning is outside the intended detection scope.
 - Traffic direction and data exfiltration cannot be established.
 - Missing-field handling requires validation.

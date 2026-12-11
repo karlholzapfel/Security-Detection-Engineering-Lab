@@ -15,10 +15,14 @@ let TestCases = datatable(
     "TC-003", 1, false, false, "Denied",  datetime(2026-11-22 15:40:00), 1, false, false,
     "TC-004", 3, true,  false, "Denied",  datetime(2026-11-22 15:40:00), 1, false, false,
     "TC-005", 3, false, true,  "Denied",  datetime(2026-11-22 15:40:00), 1, false, false,
-    "TC-006", 3, false, false, "Allowed", datetime(2026-11-22 15:40:00), 1, false, false,
+    "TC-006", 3, false, false, "Allowed",  datetime(2026-11-22 15:40:00), 1, false, false,
     "TC-007", 3, false, false, "Denied",  datetime(2026-11-22 15:40:00), 5, false, false,
     "TC-008", 3, false, false, "Denied",  datetime(2026-11-22 15:43:00), 1, true,  true,
-    "TC-009", 3, false, false, "Denied",  datetime(2026-11-22 15:40:00), 1, false, true
+    "TC-009", 3, false, false, "Denied",  datetime(2026-11-22 15:40:00), 1, false, true,
+    "TC-010", 3, false, false, "Denied",  datetime(2026-11-22 15:40:00), 1, false,false,
+    "TC-011", 3, false, false, "Denied",  datetime(2026-11-22 15:40:00), 1, false,false,
+    "TC-012", 3, false, false, "Denied",  datetime(2026-11-22 15:40:00), 1, false,false,
+    "TC-013", 3, false, false, "Denied",  datetime(2026-11-22 15:40:00), 1, false,false
 ];
 let NetworkEvents = TestCases
 | extend Attempts = range(0, iff(TestID == "TC-002", 1, 2), 1)
@@ -39,11 +43,20 @@ let NetworkEvents = TestCases
     DestinationPort = tolong(dynamic([3389, 445, 1433])[Attempt % PortCount]),
     Protocol = "TCP",
     Result = ConnectionResult
+| extend
+    SourceIP = iff(TestID == "TC-010", "", SourceIP),
+    DestinationIP = iff(TestID == "TC-011", "", DestinationIP),
+    DestinationPort = case(
+        TestID == "TC-012" and Attempt == 0, long(66666),
+        TestID == "TC-013" and Attempt == 0, long(0),
+        DestinationPort
+    )
 | project TestID, EventTime, EventType, SourceIP,
     DestinationIP, DestinationPort, Protocol, Result;
 let DeniedNetwork = NetworkEvents
 | where EventType == "Network"
-| where Result == "Denied";
+| where Result == "Denied"
+| where isnotempty(SourceIP) and isnotempty(DestinationIP) and isnotnull(EventTime) and DestinationPort between (1 .. 65535);
 let AnchorEvents = DeniedNetwork
 | project SourceIP, DestinationIP, TestID, AnchorTime = EventTime;
 let DetectionResults = AnchorEvents

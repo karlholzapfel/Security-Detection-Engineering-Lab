@@ -18,7 +18,10 @@ let TestCases = datatable(
     "TC-006", 3, false, false, "Allowed", datetime(2026-11-22 15:40:00), 1, false, false,
     "TC-007", 3, false, false, "Denied",  datetime(2026-11-22 15:40:00), 5, false, false,
     "TC-008", 3, false, false, "Denied",  datetime(2026-11-22 15:43:00), 1, true,  true,
-    "TC-009", 3, false, false, "Denied",  datetime(2026-11-22 15:40:00), 1, false, true
+    "TC-009", 3, false, false, "Denied",  datetime(2026-11-22 15:40:00), 1, false, true,
+    "TC-011", 3, false, false, "Denied",  datetime(2026-11-22 15:40:00), 1, false,false,
+    "TC-012", 3, false, false, "Denied",  datetime(2026-11-22 15:40:00), 1, false,false,
+    "TC-013", 3, false, false, "Denied",  datetime(2026-11-22 15:40:00), 1, false,false
 ];
 let NetworkEvents = TestCases
 | extend Attempts = range(0, iff(TestID == "TC-002", 1, 2), 1)

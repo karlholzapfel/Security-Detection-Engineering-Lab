@@ -112,3 +112,20 @@ TC-009 remains a security false positive involving authorized vulnerability scan
 Remaining limitations include overlapping alerts, self-join computational cost, missing-field handling and lack of authorization context.
 
 Evidence: `evidence/DET-003-v1.1-validation.png`
+
+## Version 1.2 — Final Validation (December 11, 2026)
+
+Added required-field validation and destination port range enforcement.
+
+- Functional tests passed: 13/13
+- Tests passed without field validation: 9/13
+- Baseline dataset: 100 events
+- Expected baseline detection results: 1
+- Actual baseline detection results: 1
+- Baseline validation: PASS
+
+The detection identified three distinct denied destination ports from 10.10.10.99 targeting 10.10.30.10.
+
+Evidence:
+- `evidence/DET-003-v1.2-validation.png`
+- `evidence/DET-003-baseline-validation.png`

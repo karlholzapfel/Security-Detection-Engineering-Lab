@@ -18,7 +18,10 @@ let TestCases = datatable(
     "TC-007", 5, true,  11, false, false, false, false,
     "TC-008", 5, true,  10, false, false, true,  true,
     "TC-009", 5, true,   5, false, false, false, true,
-    "TC-010", 5, true, 5, false, false, false, false
+    "TC-010", 5, true, 5, false, false, false, false,
+    "TC-011", 5, true, 5, false, false, false, false,
+    "TC-012", 5, true, 5, false, false, false, false,
+    "TC-013", 5, true, 5, false, false, false, false
 ];
 let StartTime = datetime(2026-11-22 13:50:00);
 let FailureEvents = TestCases
@@ -30,7 +33,11 @@ let FailureEvents = TestCases
     Username = iff(TestID == "TC-009", "legitimate.test", "compromised.test"),
     SourceIP = "198.51.100.25",
     Result = "Failure"
-| extend EventId = strcat(TestID, "-F-", Attempt)
+| extend EventId = strcat(TestID, "-F-", iff(TestID == "TC-010", 0, Attempt))
+| extend
+    EventId = iff(TestID == "TC-011" and Attempt == 0, "", EventId),
+    Username = iff(TestID == "TC-012", "", Username),
+    SourceIP = iff(TestID == "TC-013", "", SourceIP)
 | project TestID, EventTime, EventType, Username, SourceIP, Result, EventId;
 let SuccessEvents = TestCases
 | where IncludeSuccess == true
@@ -41,15 +48,20 @@ let SuccessEvents = TestCases
     SourceIP = iff(DifferentIP, "198.51.100.26", "198.51.100.25"),
     Result = "Success"
 | extend EventId = strcat(TestID, "-S")
+| extend
+    Username = iff(TestID == "TC-012", "", Username),
+    SourceIP = iff(TestID == "TC-013", "", SourceIP)
 | project TestID, EventTime, EventType, Username, SourceIP, Result, EventId;
 let AuthEvents = union FailureEvents, SuccessEvents;
 let FailedAuth = AuthEvents
 | where EventType == "Authentication"
 | where Result == "Failure"
+| where isnotempty(SourceIP) and isnotempty(Username) and isnotempty(EventId) and isnotnull(EventTime)
 | project TestID, Username, SourceIP, EventId, FailureTime = EventTime;
 let SuccessfulAuth = AuthEvents
 | where EventType == "Authentication"
 | where Result == "Success"
+| where isnotempty(SourceIP) and isnotempty(Username) and isnotnull(EventTime)
 | project TestID, Username, SourceIP, SuccessTime = EventTime;
 let DetectionResults = FailedAuth
 | join kind=inner (SuccessfulAuth) on TestID, Username, SourceIP

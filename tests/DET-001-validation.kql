@@ -14,7 +14,10 @@ let TestCases = datatable(
     "TC-004", 5, true,  "Failure", datetime(2026-12-07 10:00:00), 1, false,
     "TC-005", 5, false, "Success", datetime(2026-12-07 10:00:00), 1, false,
     "TC-006", 5, false, "Failure", datetime(2026-12-07 10:00:00), 5, false,
-    "TC-007", 5, false, "Failure", datetime(2026-12-07 10:03:00), 1, true
+    "TC-007", 5, false, "Failure", datetime(2026-12-07 10:03:00), 1, true,
+    "TC-008",5,false,"Failure",datetime(2026-12-07 10:00:00),1,false,
+    "TC-009",5,false,"Failure",datetime(2026-12-07 10:00:00),1,false,
+    "TC-010",5,false,"Failure",datetime(2026-12-07 10:00:00),1,false
 ];
 let AuthEvents = TestCases
 | extend Attempts = range(0, 4, 1)
@@ -29,11 +32,16 @@ let AuthEvents = TestCases
         "203.0.113.50"
     ),
     Result = AuthResult
+| extend
+    SourceIP = iff(TestID == "TC-008", "", SourceIP),
+    Username = iff(TestID == "TC-009" and Attempt == 0, "", Username),
+    EventTime = iff(TestID == "TC-010" and Attempt == 0, datetime(null), EventTime)
 | project TestID, EventTime, EventType,
     Username, SourceIP, Result, ExpectedAlert;
 let FailedAuth = AuthEvents
 | where EventType == "Authentication"
-| where Result == "Failure";
+| where Result == "Failure"
+| where isnotempty(SourceIP) and isnotempty(Username) and isnotnull(EventTime);
 let AnchorEvents = FailedAuth
 | project SourceIP, TestID, AnchorTime = EventTime;
 let DetectionResults = AnchorEvents

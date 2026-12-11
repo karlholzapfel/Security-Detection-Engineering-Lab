@@ -5,7 +5,7 @@
 | Property | Value |
 |---|---|
 | Detection ID | DET-001 |
-| Version | 1.0 |
+| Version | 1.2 |
 | Severity | Medium |
 | MITRE ATT&CK | T1110.003 |
 | Status | Initial validation complete |

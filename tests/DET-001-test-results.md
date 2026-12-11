@@ -84,3 +84,18 @@ TC-007 now passes. No regressions were observed in the existing test suite.
 Remaining limitations include overlapping alerts, self-join computational cost and untested missing fields.
 
 Evidence: `evidence/DET-001-v1.1-validation.png`
+
+## Version 1.2 — Final Validation (December 11, 2026)
+
+Added required-field validation to prevent incomplete telemetry from generating misleading correlations.
+
+- Functional tests passed: 10/10
+- Tests passed without field validation: 8/10
+- Baseline dataset: 100 events
+- Expected baseline detection results: 0
+- Actual baseline detection results: 0
+- Baseline validation: PASS
+
+Evidence:
+- `evidence/DET-001-v1.2-validation.png`
+- `evidence/DET-001-baseline-validation.png`
